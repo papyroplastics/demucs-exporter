@@ -1,0 +1,22 @@
+# Exports every model, checks it against PyTorch demucs and attaches the files to a release.
+# Run by hand (Actions > release > Run workflow) with a new tag; name-it-utils pins the tag and the SHA-256 of each file.
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: 'Release tag, e.g. v2', required: true }
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run pyrefly check
+      - run: uv run python export.py
+      - run: uv run python verify.py --seconds 12 htdemucs htdemucs_6s htdemucs_ft
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "${{ inputs.tag }}" --title "${{ inputs.tag }}" --notes-file out/manifest.json out/*.onnx out/manifest.json out/fixture.json

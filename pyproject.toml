@@ -1,0 +1,30 @@
+[project]
+name = "demucs-exporter"
+version = "0.1.0"
+description = "Export Demucs v4 (HTDemucs) networks to ONNX for in-browser inference"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch>=2.5",
+    "torchaudio>=2.5",
+    "demucs==4.0.1",
+    "onnx>=1.17",
+    "onnxruntime>=1.20",
+    "onnxscript>=0.2",
+    "numpy>=2",
+]
+
+[dependency-groups]
+dev = ["pyrefly>=0.40"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv]
+package = false
