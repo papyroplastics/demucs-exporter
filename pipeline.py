@@ -7,7 +7,7 @@ padding), `apply_model` with split=True, overlap=0.25, shifts=0, and the mixture
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
 import numpy as np
 from numpy.typing import NDArray
@@ -82,7 +82,7 @@ def run_segment(net: Net, seg: F32) -> F32:
     return ispec(from_channels(zout[0]), seg.shape[-1]) + xt[0]
 
 
-def separate(nets: list[tuple[Net, list[float]]], mix: F32, segment: int, overlap: float = 0.25) -> F32:
+def separate(nets: Iterable[tuple[Net, list[float]]], mix: F32, segment: int, overlap: float = 0.25) -> F32:
     """[C, L] -> [S, C, L], as demucs.separate (shifts=0)."""
     ref = mix.mean(0)
     mean, std = float(ref.mean()), float(ref.std(ddof=1))

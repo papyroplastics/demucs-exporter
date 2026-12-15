@@ -53,6 +53,8 @@ def check_spec() -> None:
 def session(path: Path) -> P.Net:
     opts = ort.SessionOptions()
     opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+    opts.enable_cpu_mem_arena = False  # the arena keeps its peak, several GB per session
+    opts.log_severity_level = 3
     s = ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
 
     def run(mix: P.F32, spec: P.F32) -> tuple[P.F32, P.F32]:
@@ -73,7 +75,8 @@ def check_model(name: str, out: Path, seconds: float) -> None:
     seg = int(bag.models[0].segment * bag.models[0].samplerate)
     names = [name] if len(bag.models) == 1 else [f"{name}.{i}" for i in range(len(bag.models))]
     for suffix in ("", ".fp16"):
-        nets = [(session(out / f"{n}{suffix}.onnx"), list(w)) for n, w in zip(names, bag.weights)]
+        # A generator: one session in memory at a time.
+        nets = ((session(out / f"{n}{suffix}.onnx"), list(w)) for n, w in zip(names, bag.weights))
         got = P.separate(nets, mix, seg)
         print(f"{name}{suffix}: " + ", ".join(f"{s} {snr(want[i], got[i]):.1f} dB" for i, s in enumerate(bag.sources)))
 
